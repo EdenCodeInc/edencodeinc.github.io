@@ -24,6 +24,48 @@ const BASE_URL = 'https://www.edencode.ai';
 
 /** @type {Record<string, { title: string; description: string; image: string; type?: string }>} */
 const routes = {
+  '/': {
+    title: 'EdenCode — Quantum Networks You Can Count On',
+    description:
+      'EdenCode is building the intelligence to keep quantum connections working.',
+    image: '/images/og-earth.jpg',
+  },
+  '/product': {
+    title: 'Quantum Network Engine — EdenCode',
+    description:
+      'A smart module for quantum networks, in development. It spots trouble as it happens and tells the network how to recover.',
+    image: '/images/og-engine.jpg',
+  },
+  '/entanglement-as-a-service': {
+    title: 'Entanglement as a Service — EdenCode',
+    description:
+      'Our vision: quantum connections between two places on the network, ready when you need them.',
+    image: '/images/og-chicago.jpg',
+  },
+  '/solutions': {
+    title: 'Solutions — EdenCode',
+    description:
+      'Who stands to gain first from reliable quantum networks: finance, telecom, data centers and quantum network labs.',
+    image: '/images/og-skyline.jpg',
+  },
+  '/technology': {
+    title: 'Technology — EdenCode',
+    description:
+      'An immune system for quantum technology: AI that notices errors, responds to them and learns.',
+    image: '/images/og-quantumlab.jpg',
+  },
+  '/pilot': {
+    title: 'Work With Us — EdenCode',
+    description:
+      'We are looking for our first partners to try the Quantum Network Engine.',
+    image: '/images/og-road.jpg',
+  },
+  '/news': {
+    title: 'News — EdenCode',
+    description:
+      'Announcements, awards, releases and events from EdenCode.',
+    image: '/images/og-chicago.jpg',
+  },
   '/blog-quantum-data-processing-unit': {
     title: 'From Quantum Measurements to Control Decisions — EdenCode Research',
     description:
@@ -154,6 +196,13 @@ for (const [route, meta] of Object.entries(routes)) {
   const head = buildHead(route, meta);
   const html = indexHtml.replace(/<title>[\s\S]*?<\/title>/, head);
   const routeName = route.replace(/^\//, '');
+
+  // The home page is build/index.html itself.
+  if (routeName === '') {
+    fs.writeFileSync(indexPath, html, 'utf-8');
+    written += 1;
+    continue;
+  }
 
   // 1. Flat file at build/<route>.html — lets GitHub Pages serve /<route>
   //    directly with HTTP 200 (no 301 to trailing slash). This keeps the

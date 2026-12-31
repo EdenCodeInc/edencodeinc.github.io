@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus, Minus, ArrowUpRight } from "lucide-react";
 import { Navigation } from "../components/Navigation";
+import { PhotoHero } from "../components/PageParts";
 import { Footer } from "../components/Footer";
 import { Reveal } from "../components/Reveal";
 
@@ -89,20 +90,11 @@ export default function CareersPage() {
 
   return (
     <div className="min-h-screen bg-paper">
-      <Navigation />
+      <Navigation overPhoto />
 
       <main id="main">
-      <header className="pt-36 pb-12">
-        <div className="max-w-6xl mx-auto px-6">
-          <span className="accent-rule" />
-          <h1 className="font-display text-[clamp(2.5rem,5vw,4rem)] font-semibold tracking-[-0.025em] text-ink">
-            Careers
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-2">
-            Open positions at EdenCode.
-          </p>
-        </div>
-      </header>
+      <PhotoHero image="nightsky" title="Careers" text="Help us make quantum networks work." />
+      <div className="h-12 md:h-16" />
 
       <section className="pb-24 md:pb-32">
         <div className="max-w-6xl mx-auto px-6">

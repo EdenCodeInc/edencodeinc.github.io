@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
-import { Sun, Moon, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
-import { useTheme } from "../contexts/ThemeContext";
 
 // Trace the mark once per session, on the home page only. Decided at module
 // load so the first paint already carries the class (no flicker).
@@ -18,16 +17,17 @@ const shouldPlayLogoIntro = (() => {
 })();
 
 const navLinks = [
-  { path: "/blogs", label: "Research" },
-  { path: "/publications", label: "Publications" },
+  { path: "/product", label: "Product" },
+  { path: "/solutions", label: "Solutions" },
+  { path: "/technology", label: "Technology" },
+  { path: "/news", label: "News" },
   { path: "/careers", label: "Careers" },
 ];
 
-export function Navigation() {
+export function Navigation({ overPhoto = false }: { overPhoto?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentPath, setCurrentPath] = useState("/");
   const [scrolled, setScrolled] = useState(false);
-  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     setCurrentPath(window.location.pathname.replace(/\/$/, "") || "/");
@@ -37,15 +37,17 @@ export function Navigation() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Blog posts live under /blog-*, so they count as "Research".
+  // Research pages sit under Technology; the planned service sits under Product.
   const isActive = (path: string) =>
-    currentPath === path || (path === "/blogs" && currentPath.startsWith("/blog-"));
+    currentPath === path ||
+    (path === "/technology" && /^\/(blogs$|blog-|publications$)/.test(currentPath)) ||
+    (path === "/product" && currentPath === "/entanglement-as-a-service");
 
-  const ThemeIcon = theme === "dark" ? Sun : Moon;
-  const themeLabel = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  // Transparent while the page is at the top of a photo header.
+  const over = overPhoto && !scrolled && !isMenuOpen;
 
   return (
-    <nav className={`fixed top-0 inset-x-0 z-50 bg-paper/85 backdrop-blur-md border-b border-rule transition-colors duration-300 ${scrolled ? "nav-scrolled" : ""}`}>
+    <nav className={`fixed top-0 inset-x-0 z-50 border-b transition-colors duration-300 ${over ? "nav-over" : "bg-paper/85 backdrop-blur-xl border-rule"} ${scrolled ? "nav-scrolled" : ""}`}>
       <a href="#main" className="skip-link">Skip to content</a>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <a href="/" className="logo-hover flex items-center gap-3">
@@ -55,7 +57,7 @@ export function Navigation() {
           </span>
         </a>
 
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-9">
           {navLinks.map((link) => (
             <a
               key={link.path}
@@ -65,20 +67,11 @@ export function Navigation() {
               {link.label}
             </a>
           ))}
-          <button
-            onClick={toggleTheme}
-            aria-label={themeLabel}
-            title={themeLabel}
-            className="p-2 -mr-2 text-ink-2 hover:text-ink transition-colors"
-          >
-            <span className="theme-icon" style={{ transform: theme === "dark" ? "rotate(180deg)" : "rotate(0deg)" }}>
-              <ThemeIcon className="w-4 h-4" />
-            </span>
-          </button>
+          <a href="/pilot" className="btn btn-primary !py-2.5 !px-4 !text-[14px]">Talk to us</a>
         </div>
 
         <button
-          className="md:hidden p-2 -mr-2 text-ink"
+          className="lg:hidden p-2 -mr-2 text-ink"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
         >
@@ -87,7 +80,7 @@ export function Navigation() {
       </div>
 
       {isMenuOpen && (
-        <div className="md:hidden border-t border-rule bg-paper px-6 py-5 flex flex-col gap-4">
+        <div className="lg:hidden border-t border-rule bg-paper px-6 py-5 flex flex-col gap-4">
           {navLinks.map((link) => (
             <a
               key={link.path}
@@ -97,13 +90,7 @@ export function Navigation() {
               {link.label}
             </a>
           ))}
-          <button
-            onClick={toggleTheme}
-            className="nav-link self-start inline-flex items-center gap-2"
-          >
-            <ThemeIcon className="w-4 h-4" />
-            {theme === "dark" ? "Light mode" : "Dark mode"}
-          </button>
+          <a href="/pilot" className="btn btn-primary self-start">Talk to us</a>
         </div>
       )}
     </nav>

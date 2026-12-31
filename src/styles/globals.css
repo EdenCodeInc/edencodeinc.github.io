@@ -1,32 +1,31 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(:root:not(.light) *));
+@custom-variant dark (&:is(:root *));
 
 /*
- * EdenCode editorial palette.
- * Light ("paper") is the default; dark ("ink") applies when <html> lacks the
- * .light class (see ThemeContext / index.html boot script).
+ * EdenCode palette: near-black surfaces, white text, brand orange for accents.
+ * The site has one theme.
  */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   --font-size: 16px;
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 
-  --paper: #FBF5EC;
-  --paper-2: #F3EADA;
-  --paper-3: #FFFDF8;
-  --ink: #2A1C10;
-  --ink-2: #6B4E2E;
-  --ink-3: #9C8569;
-  --rule: rgba(42, 28, 16, 0.14);
-  --rule-strong: rgba(42, 28, 16, 0.34);
-  --rust: #C8501C;
-  --amber: #B5690F;
+  --paper: #0A0A0C;
+  --paper-2: #121215;
+  --paper-3: #17171B;
+  --ink: #F5F5F7;
+  --ink-2: #B4B4BD;
+  --ink-3: #8E8E98;
+  --rule: rgba(255, 255, 255, 0.13);
+  --rule-strong: rgba(255, 255, 255, 0.32);
+  --rust: #FF8A4C;
+  --amber: #F4A135;
   --brand: #F4A135;
-  --nvidia-green: #2D7A00;
-  --nvidia-green-2: #3D8B00;
-  --nvidia-green-3: #4D9A00;
-  --nvidia-on-green: #FFFFFF;
+  --nvidia-green: #8BD600;
+  --nvidia-green-2: #9AE600;
+  --nvidia-green-3: #AAEF22;
+  --nvidia-on-green: #000000;
 
   /* shadcn/ui token mapping */
   --background: var(--paper);
@@ -42,8 +41,8 @@
   --muted: var(--paper-2);
   --muted-foreground: var(--ink-2);
   --accent: var(--rust);
-  --accent-foreground: #FFFFFF;
-  --destructive: #B42318;
+  --accent-foreground: #0A0A0C;
+  --destructive: #F0695A;
   --destructive-foreground: #FFFFFF;
   --border: var(--rule);
   --input: var(--rule);
@@ -62,26 +61,6 @@
   /* Legacy aliases (older markup) */
   --terminal-primary: var(--ink);
   --terminal-secondary: var(--rust);
-}
-
-:root:not(.light) {
-  color-scheme: dark;
-  --paper: #16110C;
-  --paper-2: #1F1812;
-  --paper-3: #1B1510;
-  --ink: #F3EADB;
-  --ink-2: #C7B399;
-  --ink-3: #8E7A62;
-  --rule: rgba(243, 234, 219, 0.14);
-  --rule-strong: rgba(243, 234, 219, 0.36);
-  --rust: #E8763F;
-  --amber: #D9A04A;
-  --nvidia-green: #8BD600;
-  --nvidia-green-2: #9AE600;
-  --nvidia-green-3: #AAEF22;
-  --nvidia-on-green: #000000;
-  --accent-foreground: #16110C;
-  --destructive: #F0695A;
 }
 
 @theme inline {
@@ -272,12 +251,7 @@
     border: 1px solid var(--ink);
   }
   .btn-primary:hover {
-    background: var(--rust);
-    border-color: var(--rust);
-    color: #FFFFFF;
-    box-shadow:
-      0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent),
-      0 12px 28px -14px color-mix(in srgb, var(--rust) 70%, transparent);
+    background: color-mix(in srgb, var(--ink) 85%, transparent);
   }
   .btn-secondary {
     background: transparent;
@@ -331,10 +305,8 @@
 
   .nav-link {
     position: relative;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 15px;
+    font-weight: 500;
     color: var(--ink-2);
     padding: 0.5rem 0;
     transition: color 0.2s ease;
@@ -364,11 +336,6 @@
 
   .nav-scrolled {
     border-bottom-color: var(--rule-strong);
-  }
-
-  .theme-icon {
-    display: inline-flex;
-    transition: transform 0.45s var(--ease-out);
   }
 
   /* Short brand rule above eyebrows (echoes the talk deck) */
@@ -416,10 +383,7 @@
     animation-delay: var(--rise-delay, 0ms);
   }
 
-  /* Brand mark: theme crossfade, hover orbit, one-time intro */
-  .logo-tile {
-    transition: fill 0.3s ease;
-  }
+  /* Brand mark: hover orbit, one-time intro */
   .logo-dot {
     transform-box: view-box;
     transform-origin: 256px 256px;
@@ -578,6 +542,19 @@
     animation: draw-rev 0.9s var(--ease-out) forwards;
   }
 
+  /* Rendered product image: the bottom edge fades into the page */
+  .engine-image {
+    -webkit-mask-image: linear-gradient(#000 60%, transparent 95%);
+    mask-image: linear-gradient(#000 60%, transparent 95%);
+  }
+
+  /* Navigation at the top of a photo header */
+  .nav-over {
+    --ink-2: #FFFFFF;
+    background: linear-gradient(rgba(0, 0, 0, 0.6), transparent) border-box no-repeat;
+    border-color: transparent;
+  }
+
   .pulse-slow {
     animation: pulse-slow 3.2s ease-in-out infinite;
   }
@@ -648,7 +625,7 @@
   display: block;
   border-radius: 4px;
   border: 1px solid var(--rule);
-  background: var(--paper-3);
+  background: #fff;
   padding: 10px;
 }
 .prose-ec .figure figcaption {
@@ -658,8 +635,6 @@
   color: var(--ink-2);
 }
 .prose-ec .figure figcaption strong { color: var(--ink); }
-/* Paper figures have dark labels and transparent SVG backgrounds. */
-.prose-ec .decoder-factory-figure img { background: #fff; }
 .prose-ec .callout {
   background: var(--paper-2);
   border-left: 3px solid var(--rust);

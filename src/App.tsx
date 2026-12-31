@@ -1,9 +1,11 @@
-import { useState, useEffect } from "react";
-import { ThemeProvider } from "./contexts/ThemeContext";
-import { Navigation } from "./components/Navigation";
-import { Hero } from "./components/Hero";
-import { Timeline } from "./components/Timeline";
-import { Footer } from "./components/Footer";
+import { useState, useEffect, type ComponentType } from "react";
+import HomePage from "./pages/home";
+import ProductPage from "./pages/product";
+import EaaSPage from "./pages/entanglement-as-a-service";
+import SolutionsPage from "./pages/solutions";
+import TechnologyPage from "./pages/technology";
+import PilotPage from "./pages/pilot";
+import NewsPage from "./pages/news";
 import ResearchPage from "./pages/research";
 import BlogAIQuantumErrorCorrection from "./pages/blog-ai-quantum-error-correction";
 import BlogLLMAccuracy from "./pages/blog-llm-accuracy";
@@ -22,7 +24,13 @@ const BASE_PATH = import.meta.env?.BASE_URL || '/';
 // Client-side navigation must keep the tab title in step (the prerendered
 // shells only cover the first load). Mirrors scripts/prerender.mjs.
 const TITLES: Record<string, string> = {
-  "/": "EdenCode - Unlock Quantum with AI",
+  "/": "EdenCode — Quantum Networks You Can Count On",
+  "/product": "Quantum Network Engine — EdenCode",
+  "/entanglement-as-a-service": "Entanglement as a Service — EdenCode",
+  "/solutions": "Solutions — EdenCode",
+  "/technology": "Technology — EdenCode",
+  "/pilot": "Work With Us — EdenCode",
+  "/news": "News — EdenCode",
   "/blogs": "Research — EdenCode",
   "/publications": "Publications — EdenCode",
   "/blog-sc26-quantum-ai-infrastructure": "EdenCode Advances Quantum Error Decoding with NVIDIA Accelerated Computing",
@@ -36,11 +44,36 @@ const TITLES: Record<string, string> = {
   "/careers": "Careers — EdenCode",
 };
 
+const PAGES: Record<string, ComponentType> = {
+  "/": HomePage,
+  "/product": ProductPage,
+  "/entanglement-as-a-service": EaaSPage,
+  "/solutions": SolutionsPage,
+  "/technology": TechnologyPage,
+  "/pilot": PilotPage,
+  "/news": NewsPage,
+  "/blogs": ResearchPage,
+  "/publications": PublicationsPage,
+  "/careers": CareersPage,
+  "/blog-ai-quantum-error-correction": BlogAIQuantumErrorCorrection,
+  "/blog-llm-accuracy": BlogLLMAccuracy,
+  "/blog-nvidia-ising": BlogNvidiaIsing,
+  "/blog-graph-transformer": BlogGraphTransformer,
+  "/blog-decoder-factory": BlogDecoderFactory,
+  "/blog-sample-complexity": BlogSampleComplexity,
+  "/blog-sc26-quantum-ai-infrastructure": BlogSC26QuantumAIInfrastructure,
+  "/blog-quantum-data-processing-unit": BlogQuantumDataProcessingUnit,
+};
+
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<string>("/");
 
   useEffect(() => {
     document.title = TITLES[currentPage] ?? TITLES["/"];
+    // Links such as /solutions#trading: the section only exists once the page has rendered.
+    if (window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+    }
   }, [currentPage]);
 
   useEffect(() => {
@@ -74,6 +107,8 @@ function AppContent() {
 
     // Intercept link clicks
     const handleClick = (e: MouseEvent) => {
+      // Leave "open in new tab" clicks to the browser.
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       const target = e.target as HTMLElement;
       const link = target.closest("a");
 
@@ -81,12 +116,14 @@ function AppContent() {
         const url = new URL(link.href);
         const path = normalizePath(url.pathname);
 
-        const validPaths = ["/", "/blogs", "/publications", "/blog-ai-quantum-error-correction", "/blog-llm-accuracy", "/blog-nvidia-ising", "/blog-graph-transformer", "/blog-decoder-factory", "/blog-sample-complexity", "/blog-sc26-quantum-ai-infrastructure", "/blog-quantum-data-processing-unit", "/careers"];
-        if (validPaths.includes(path)) {
+        // In-page anchors (including the skip link) scroll natively.
+        if (url.hash && path === normalizePath(window.location.pathname)) return;
+
+        if (path in PAGES) {
           e.preventDefault();
           window.history.pushState({}, "", link.href);
           setCurrentPage(path);
-          window.scrollTo(0, 0);
+          window.scrollTo({ top: 0, behavior: "instant" });
         }
       }
     };
@@ -99,66 +136,10 @@ function AppContent() {
     };
   }, []);
 
-  if (currentPage === "/publications") {
-    return <PublicationsPage />;
-  }
-
-  if (currentPage === "/blogs") {
-    return <ResearchPage />;
-  }
-
-  if (currentPage === "/blog-ai-quantum-error-correction") {
-    return <BlogAIQuantumErrorCorrection />;
-  }
-
-  if (currentPage === "/blog-llm-accuracy") {
-    return <BlogLLMAccuracy />;
-  }
-
-  if (currentPage === "/blog-nvidia-ising") {
-    return <BlogNvidiaIsing />;
-  }
-
-  if (currentPage === "/blog-graph-transformer") {
-    return <BlogGraphTransformer />;
-  }
-
-  if (currentPage === "/blog-decoder-factory") {
-    return <BlogDecoderFactory />;
-  }
-
-  if (currentPage === "/blog-sample-complexity") {
-    return <BlogSampleComplexity />;
-  }
-
-  if (currentPage === "/blog-sc26-quantum-ai-infrastructure") {
-    return <BlogSC26QuantumAIInfrastructure />;
-  }
-
-  if (currentPage === "/blog-quantum-data-processing-unit") {
-    return <BlogQuantumDataProcessingUnit />;
-  }
-
-  if (currentPage === "/careers") {
-    return <CareersPage />;
-  }
-
-  return (
-    <div className="min-h-screen">
-      <Navigation />
-      <main id="main">
-        <Hero />
-        <Timeline />
-      </main>
-      <Footer />
-    </div>
-  );
+  const Page = PAGES[currentPage] ?? HomePage;
+  return <Page />;
 }
 
 export default function App() {
-  return (
-    <ThemeProvider>
-      <AppContent />
-    </ThemeProvider>
-  );
+  return <AppContent />;
 }
